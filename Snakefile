@@ -2,7 +2,7 @@ configfile: "config.yaml"
 
 rule all:
     input:
-        expand("results/mapped/{sample}.sorted.bam", sample=config["samples"])
+        "results/variants/raw_variants.vcf.gz"
 
 rule bwa_index:
     input:
@@ -50,3 +50,14 @@ rule samtools_index_dedup:
         "results/dedup/{sample}.dedup.bam.bai"
     shell:
         "samtools index {input}"
+
+rule variant_calling:
+    input:
+        bams = expand("results/dedup/{sample}.dedup.bam", sample=config["samples"]),
+        bais = expand("results/dedup/{sample}.dedup.bam.bai", sample=config["samples"]),
+        ref = config["reference"]
+    output:
+        "results/variants/raw_variants.vcf.gz"
+    shell:
+        "bcftools mpileup -f {input.ref} {input.bams} | "
+        "bcftools call -mv -Oz -o {output}"
