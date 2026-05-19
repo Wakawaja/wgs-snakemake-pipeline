@@ -25,3 +25,28 @@ rule bwa_mem_sort:
         "bwa mem -t {threads} {input.ref} {input.r1} {input.r2} | "
         "samtools view -bS - | "
         "samtools sort -o {output}"
+
+rule samtools_index:
+    input:
+        "results/mapped/{sample}.sorted.bam"
+    output:
+        "results/mapped/{sample}.sorted.bam.bai"
+    shell:
+        "samtools index {input}"
+
+rule remove_duplicates:
+    input:
+        bam = "results/mapped/{sample}.sorted.bam",
+        bai = "results/mapped/{sample}.sorted.bam.bai"
+    output:
+        "results/dedup/{sample}.dedup.bam"
+    shell:
+        "samtools rmdup {input.bam} {output}"
+
+rule samtools_index_dedup:
+    input:
+        "results/dedup/{sample}.dedup.bam"
+    output:
+        "results/dedup/{sample}.dedup.bam.bai"
+    shell:
+        "samtools index {input}"
