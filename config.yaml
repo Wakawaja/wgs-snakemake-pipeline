@@ -1,0 +1,8 @@
+reference: "resources/genome.fasta"
+samples:
+  s001:
+    r1: "data/fastqs/s001_R1.fastq.gz"
+    r2: "data/fastqs/s001_R2.fastq.gz"
+  s002:
+    r1: "data/fastqs/s002_R1.fastq.gz"
+    r2: "data/fastqs/s002_R2.fastq.gz"
